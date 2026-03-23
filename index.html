@@ -1,222 +1,253 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title>Memoria Filosófica - Nivel Inicial</title>
+<meta charset="UTF-8">
+<title>Memoria Filosófica PRO</title>
 
-  <style>
-    body {
-      font-family: Arial;
-      text-align: center;
-      background: radial-gradient(circle, #0f2027, #203a43, #2c5364);
-      color: white;
-      overflow-x: hidden;
-    }
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: radial-gradient(circle, #0f2027, #203a43, #2c5364);
+  color: white;
+}
 
-    h1 {
-      animation: brillo 2s infinite alternate;
-    }
+h1 { text-shadow: 0 0 15px cyan; }
 
-    @keyframes brillo {
-      from { text-shadow: 0 0 10px #fff; }
-      to { text-shadow: 0 0 20px #00f7ff; }
-    }
+.controls {
+  margin: 10px;
+}
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, 120px);
-      gap: 12px;
-      justify-content: center;
-      margin-top: 20px;
-    }
+.grid {
+  display: grid;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+}
 
-    .card {
-      width: 120px;
-      height: 120px;
-      background: linear-gradient(145deg, #1f4068, #162447);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transform-style: preserve-3d;
-      transition: transform 0.6s, box-shadow 0.3s;
-      position: relative;
-      box-shadow: 0 0 10px rgba(0,0,0,0.5);
-    }
+.card {
+  width: 100px;
+  height: 100px;
+  background: #162447;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.6s, box-shadow 0.3s;
+  position: relative;
+}
 
-    .card:hover {
-      box-shadow: 0 0 15px #00f7ff;
-      transform: scale(1.05);
-    }
+.card:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 15px cyan;
+}
 
-    .card.flip {
-      transform: rotateY(180deg);
-    }
+.card.flip { transform: rotateY(180deg); }
 
-    .face {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      backface-visibility: hidden;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px;
-      font-size: 13px;
-      text-align: center;
-    }
+.face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  font-size: 12px;
+  text-align: center;
+}
 
-    .front {
-      background: linear-gradient(45deg, #ff416c, #ff4b2b);
-      font-size: 30px;
-    }
+.front { background: linear-gradient(45deg, #ff416c, #ff4b2b); }
+.back {
+  background: linear-gradient(45deg, #00c6ff, #0072ff);
+  transform: rotateY(180deg);
+}
 
-    .back {
-      background: linear-gradient(45deg, #00c6ff, #0072ff);
-      transform: rotateY(180deg);
-    }
+.correct {
+  box-shadow: 0 0 20px #00ff88 !important;
+}
 
-    .correct {
-      animation: acierto 0.5s;
-      box-shadow: 0 0 20px #00ff88 !important;
-    }
+#panel {
+  margin-top: 10px;
+  font-size: 18px;
+}
 
-    @keyframes acierto {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.15); }
-      100% { transform: scale(1); }
-    }
-
-    .shake {
-      animation: error 0.4s;
-    }
-
-    @keyframes error {
-      0% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      50% { transform: translateX(5px); }
-      75% { transform: translateX(-5px); }
-      100% { transform: translateX(0); }
-    }
-
-    #mensaje {
-      margin-top: 20px;
-      font-size: 20px;
-      font-weight: bold;
-    }
-
-  </style>
+button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: cyan;
+  cursor: pointer;
+  font-weight: bold;
+}
+</style>
 </head>
 
 <body>
 
-<h1>🧠 ¿Qué es la Filosofía?</h1>
-<p>Encuentra la pareja correcta</p>
+<h1>🧠 Memoria Filosófica PRO</h1>
+
+<div class="controls">
+  Nivel:
+  <select id="nivel">
+    <option value="6">Fácil</option>
+    <option value="8">Medio</option>
+    <option value="10">Difícil</option>
+  </select>
+
+  <button onclick="iniciarJuego()">🔄 Reiniciar</button>
+</div>
+
+<div id="panel">
+⏱️ Tiempo: <span id="tiempo">0</span> |
+🏆 Puntaje: <span id="puntaje">0</span>
+</div>
 
 <div class="grid" id="grid"></div>
 <p id="mensaje"></p>
 
 <!-- SONIDOS -->
-<audio id="sonidoClick" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_115b9b4c72.mp3"></audio>
-<audio id="sonidoCorrecto" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4c1d1c2e1b.mp3"></audio>
-<audio id="sonidoError" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_aa3b0c4b47.mp3"></audio>
-<audio id="victoria" src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_946b6f.mp3"></audio>
+<audio id="click" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_115b9b4c72.mp3"></audio>
+<audio id="ok" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4c1d1c2e1b.mp3"></audio>
+<audio id="fail" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_aa3b0c4b47.mp3"></audio>
+<audio id="win" src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_946b6f.mp3"></audio>
 
 <script>
 
-const pares = [
-  { id: 1, texto: "Filosofía", match: "Amor por la sabiduría" },
-  { id: 2, texto: "¿Por qué existimos?", match: "Pregunta filosófica" },
-  { id: 3, texto: "Asombro", match: "Origen de la filosofía" },
-  { id: 4, texto: "Pensar", match: "Actividad central de la filosofía" },
-  { id: 5, texto: "Dudar", match: "Actitud filosófica" },
-  { id: 6, texto: "¿Qué es la verdad?", match: "Problema filosófico" }
+const base = [
+  ["Filosofía","Amor por la sabiduría"],
+  ["Asombro","Origen de la filosofía"],
+  ["Pensar","Actividad central"],
+  ["Dudar","Actitud filosófica"],
+  ["Verdad","Problema filosófico"],
+  ["Existencia","Pregunta filosófica"],
+  ["Realidad","Objeto de estudio"],
+  ["Conocimiento","Búsqueda humana"],
+  ["Ética","Reflexión moral"],
+  ["Razón","Herramienta filosófica"]
 ];
 
-let tarjetas = [];
+let primera=null, segunda=null, bloqueo=false;
+let aciertos=0, puntaje=0;
+let tiempo=0, timer;
 
-pares.forEach(par => {
-  tarjetas.push({ id: par.id, contenido: par.texto });
-  tarjetas.push({ id: par.id, contenido: par.match });
-});
+const grid=document.getElementById("grid");
 
-tarjetas.sort(() => Math.random() - 0.5);
+function iniciarJuego(){
 
-const grid = document.getElementById("grid");
+  clearInterval(timer);
+  tiempo=0;
+  puntaje=0;
+  aciertos=0;
 
-let primera = null;
-let segunda = null;
-let bloqueo = false;
-let aciertos = 0;
+  document.getElementById("tiempo").textContent=0;
+  document.getElementById("puntaje").textContent=0;
+  document.getElementById("mensaje").textContent="";
 
-const sonidoClick = document.getElementById("sonidoClick");
-const sonidoCorrecto = document.getElementById("sonidoCorrecto");
-const sonidoError = document.getElementById("sonidoError");
-const victoria = document.getElementById("victoria");
+  let cantidad=document.getElementById("nivel").value;
 
-tarjetas.forEach(tarjeta => {
-  const div = document.createElement("div");
-  div.classList.add("card");
+  let seleccion=base.slice(0,cantidad);
 
-  div.innerHTML = `
-    <div class="face front">❓</div>
-    <div class="face back">${tarjeta.contenido}</div>
-  `;
+  let tarjetas=[];
 
-  div.addEventListener("click", () => girar(div, tarjeta));
-  grid.appendChild(div);
-});
+  seleccion.forEach((p,i)=>{
+    tarjetas.push({id:i,contenido:p[0]});
+    tarjetas.push({id:i,contenido:p[1]});
+  });
 
-function girar(card, tarjeta) {
-  if (bloqueo || card.classList.contains("flip")) return;
+  tarjetas.sort(()=>Math.random()-0.5);
 
-  sonidoClick.currentTime = 0;
-  sonidoClick.play();
+  grid.innerHTML="";
+
+  grid.style.gridTemplateColumns="repeat(4,100px)";
+
+  tarjetas.forEach(t=>{
+    let div=document.createElement("div");
+    div.classList.add("card");
+
+    div.innerHTML=`
+      <div class="face front">❓</div>
+      <div class="face back">${t.contenido}</div>
+    `;
+
+    div.onclick=()=>girar(div,t);
+    grid.appendChild(div);
+  });
+
+  timer=setInterval(()=>{
+    tiempo++;
+    document.getElementById("tiempo").textContent=tiempo;
+  },1000);
+}
+
+function girar(card,tarjeta){
+
+  if(bloqueo || card.classList.contains("flip")) return;
+
+  document.getElementById("click").play();
 
   card.classList.add("flip");
 
-  if (!primera) {
-    primera = { card, tarjeta };
-  } else {
-    segunda = { card, tarjeta };
-    bloqueo = true;
+  if(!primera){
+    primera={card,tarjeta};
+  }else{
+    segunda={card,tarjeta};
+    bloqueo=true;
 
-    if (primera.tarjeta.id === segunda.tarjeta.id) {
-      sonidoCorrecto.play();
+    if(primera.tarjeta.id===segunda.tarjeta.id){
+
+      document.getElementById("ok").play();
 
       primera.card.classList.add("correct");
       segunda.card.classList.add("correct");
 
       aciertos++;
+
+      // BONUS POR VELOCIDAD
+      let bonus = Math.max(10 - tiempo, 1);
+      puntaje += 10 + bonus;
+
+      actualizar();
+
       reset();
 
-      if (aciertos === pares.length) {
-        document.getElementById("mensaje").textContent = "🎉 ¡Muy bien! Ya estás pensando filosóficamente.";
-        victoria.play();
+      if(aciertos==document.getElementById("nivel").value){
+
+        clearInterval(timer);
+
+        document.getElementById("win").play();
+
+        document.getElementById("mensaje").textContent=
+        "🎉 ¡Ganaste! Puntaje final: "+puntaje;
       }
 
-    } else {
-      sonidoError.play();
+    }else{
 
-      primera.card.classList.add("shake");
-      segunda.card.classList.add("shake");
+      document.getElementById("fail").play();
 
-      setTimeout(() => {
-        primera.card.classList.remove("flip", "shake");
-        segunda.card.classList.remove("flip", "shake");
+      setTimeout(()=>{
+        primera.card.classList.remove("flip");
+        segunda.card.classList.remove("flip");
         reset();
-      }, 1000);
+      },800);
     }
   }
 }
 
-function reset() {
-  primera = null;
-  segunda = null;
-  bloqueo = false;
+function actualizar(){
+  document.getElementById("puntaje").textContent=puntaje;
 }
+
+function reset(){
+  primera=null;
+  segunda=null;
+  bloqueo=false;
+}
+
+iniciarJuego();
 
 </script>
 
